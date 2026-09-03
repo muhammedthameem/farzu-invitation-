@@ -8,23 +8,45 @@ import ScheduleOfEvents from './components/ScheduleOfEvents';
 
 function App() {
   const [attendingStatus, setAttendingStatus] = useState(null); // 'yes', 'no', or null
+  const [guestCount, setGuestCount] = useState(1);
   const [currentView, setCurrentView] = useState('form'); // 'form', 'seal', 'video', 'card'
   const [name, setName] = useState('');
   const [isPlaying, setIsPlaying] = useState(false);
   const [glowStage, setGlowStage] = useState('none'); // 'none', 'in', 'out'
   const [showTopText, setShowTopText] = useState(false);
+  const [rsvpError, setRsvpError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { width, height } = useWindowSize();
   const audioRef = useRef(null);
   const videoRef = useRef(null);
 
-  const handleRSVP = (status) => {
+  const handleRSVP = async (status) => {
+    if (!name.trim()) return;
+    setIsSubmitting(true);
+    setRsvpError('');
+
+    try {
+      // 1. Check if the name is already registered via the Netlify Function
+      const checkResponse = await fetch(`/.netlify/functions/check-rsvp?name=${encodeURIComponent(name.trim())}`);
+      const checkData = await checkResponse.json();
+
+      if (checkData.isDuplicate) {
+        setRsvpError("This name has already RSVP'd!");
+        setIsSubmitting(false);
+        return;
+      }
+    } catch (err) {
+      console.warn("Could not verify duplicate name, proceeding anyway...", err);
+    }
+
     setAttendingStatus(status);
 
     const formData = new FormData();
     formData.append("form-name", "rsvp");
     formData.append("name", name || "Guest");
     formData.append("attending", status);
+    formData.append("guests", guestCount);
 
     fetch("/", {
       method: "POST",
@@ -39,6 +61,8 @@ function App() {
         setCurrentView('seal');
       }, 1000);
     }
+    
+    setIsSubmitting(false);
   };
 
   const handleSealClick = () => {
@@ -211,8 +235,19 @@ function App() {
                 placeholder="Enter your name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-[#B48C3D]/30 focus:outline-none focus:ring-2 focus:ring-[#B48C3D]/50 bg-white/50 text-center text-lg"
+                className="w-full px-4 py-3 rounded-xl border border-[#B48C3D]/30 focus:outline-none focus:ring-2 focus:ring-[#B48C3D]/50 bg-white/50 text-center text-lg mb-6"
               />
+              <div className="flex flex-col items-center">
+                <label className="text-gray-700 font-medium mb-2" style={{ fontFamily: "'Ovo', serif" }}>Number of people</label>
+                <input
+                  type="number"
+                  min="1"
+                  placeholder="e.g. 2"
+                  value={guestCount}
+                  onChange={(e) => setGuestCount(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border border-[#B48C3D]/30 focus:outline-none focus:ring-2 focus:ring-[#B48C3D]/50 bg-white/50 text-center text-lg"
+                />
+              </div>
             </div>
 
             <p className="text-lg font-medium text-gray-700 mb-4" style={{ fontFamily: "'Ovo', serif" }}>Will you be attending?</p>
@@ -220,19 +255,24 @@ function App() {
             <div className="flex gap-4 justify-center">
               <button
                 onClick={() => handleRSVP('yes')}
-                disabled={!name.trim()}
-                className="px-6 py-3 bg-gradient-to-r from-[#dab970] to-[#B48C3D] text-white font-semibold rounded-xl hover:shadow-lg hover:scale-105 transition duration-300 disabled:opacity-50 disabled:hover:scale-100"
+                disabled={!name.trim() || isSubmitting}
+                className="px-6 py-3 bg-gradient-to-r from-[#dab970] to-[#B48C3D] text-white font-semibold rounded-xl hover:shadow-lg hover:scale-105 transition duration-300 disabled:opacity-50 disabled:hover:scale-100 min-w-[120px]"
               >
-                Yes, I will!
+                {isSubmitting ? 'Checking...' : 'Yes, I will!'}
               </button>
               <button
                 onClick={() => handleRSVP('no')}
-                disabled={!name.trim()}
-                className="px-6 py-3 bg-white text-[#B48C3D] border border-[#B48C3D]/30 font-semibold rounded-xl hover:bg-[#F9F0E0] transition duration-300 disabled:opacity-50"
+                disabled={!name.trim() || isSubmitting}
+                className="px-6 py-3 bg-white text-[#B48C3D] border border-[#B48C3D]/30 font-semibold rounded-xl hover:bg-[#F9F0E0] transition duration-300 disabled:opacity-50 min-w-[120px]"
               >
-                Sorry, I can't
+                {isSubmitting ? 'Checking...' : "Sorry, I can't"}
               </button>
             </div>
+            {rsvpError && (
+              <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 text-red-500 font-semibold text-sm">
+                {rsvpError}
+              </motion.p>
+            )}
           </motion.div>
         ) : attendingStatus === 'no' ? (
           <motion.div
