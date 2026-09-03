@@ -43,7 +43,7 @@ function App() {
     setAttendingStatus(status);
 
     const formData = new FormData();
-    formData.append("form-name", "rsvp");
+    formData.append("form-name", "rsvp-v2");
     formData.append("name", name || "Guest");
     formData.append("attending", status);
     formData.append("guests", guestCount);
