@@ -300,7 +300,7 @@ function App() {
               <Heart className="mx-auto text-[#B48C3D] mb-6" size={48} />
             </motion.div>
             <h2 className="text-4xl md:text-5xl mb-4 text-[#B48C3D]" style={{ fontFamily: "var(--t-headline-font, 'Rochester', cursive)" }}>Thank You!</h2>
-            <p className="text-gray-700 text-xl" style={{ fontFamily: "'Ovo', serif" }}>Thank you for your feedback, {name}.<br/><br/>We'll miss you, but we will keep you in our hearts on this special day.</p>
+            <p className="text-gray-700 text-xl" style={{ fontFamily: "'Ovo', serif" }}>Thank you for your feedback, {name}.<br /><br />We'll miss you, but we will keep you in our hearts on this special day.</p>
           </motion.div>
         ) : currentView === 'card' ? (
           <motion.div
@@ -340,9 +340,10 @@ function App() {
 
               <motion.div
                 className="flex flex-col items-center justify-center min-h-[85vh] w-full relative z-40 text-[#5b3904] pt-[80px]"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 1, delay: 2.5 }}
+                variants={{
+                  hidden: { opacity: 0 },
+                  visible: { opacity: 1, transition: { duration: 1, delay: 2.5 } }
+                }}
               >
                 <div className="text-center mb-12">
                   <div className="text-[34px] pb-1" style={{
