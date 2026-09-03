@@ -8,6 +8,7 @@ import ScheduleOfEvents from './components/ScheduleOfEvents';
 
 function App() {
   const [attendingStatus, setAttendingStatus] = useState(null); // 'yes', 'no', or null
+  const [showConfetti, setShowConfetti] = useState(false);
   const [guestCount, setGuestCount] = useState(1);
   const [currentView, setCurrentView] = useState('form'); // 'form', 'seal', 'video', 'card'
   const [name, setName] = useState('');
@@ -19,6 +20,15 @@ function App() {
 
   const { width, height } = useWindowSize();
   const audioRef = useRef(null);
+
+  useEffect(() => {
+    if (currentView === 'card') {
+      const timer = setTimeout(() => {
+        setShowConfetti(true);
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [currentView]);
   const videoRef = useRef(null);
 
   const handleRSVP = async (status) => {
@@ -61,7 +71,7 @@ function App() {
         setCurrentView('seal');
       }, 1000);
     }
-    
+
     setIsSubmitting(false);
   };
 
@@ -180,7 +190,7 @@ function App() {
         </button>
       )}
 
-      {currentView === 'card' && (
+      {currentView === 'card' && showConfetti && (
         <div className="fixed inset-0 z-[100] pointer-events-none">
           <Confetti width={width} height={height} recycle={false} numberOfPieces={500} colors={['#B48C3D', '#dab970', '#f6c54e', '#cda95a', '#6a4a0c', '#322204']} />
         </div>
@@ -209,7 +219,7 @@ function App() {
       </AnimatePresence>
 
       <AnimatePresence mode="wait">
-        {currentView === 'form' ? (
+        {currentView === 'form' && attendingStatus !== 'no' ? (
           <motion.div
             key="rsvp-form"
             initial={{ opacity: 0, y: 20 }}
@@ -286,8 +296,11 @@ function App() {
               <img src="/flower-1.webp" alt="Flower Top Right" className="absolute right-0 md:right-8 w-[40%] max-w-[150px] md:max-w-[220px] object-contain drop-shadow-md" style={{ top: "-135px" }} />
               <img src="/flower-2.webp" alt="Flower Bottom Left" className="absolute left-0 md:left-8 w-[40%] max-w-[150px] md:max-w-[220px] object-contain drop-shadow-md" style={{ bottom: "-72px" }} />
             </div>
-            <h2 className="text-3xl font-bold mb-4 text-gray-800 font-serif">We'll miss you!</h2>
-            <p className="text-gray-600 font-arabic text-xl">Thank you for letting us know, {name}. We will keep you in our hearts on this special day.</p>
+            <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ repeat: Infinity, duration: 2 }}>
+              <Heart className="mx-auto text-[#B48C3D] mb-6" size={48} />
+            </motion.div>
+            <h2 className="text-4xl md:text-5xl mb-4 text-[#B48C3D]" style={{ fontFamily: "var(--t-headline-font, 'Rochester', cursive)" }}>Thank You!</h2>
+            <p className="text-gray-700 text-xl" style={{ fontFamily: "'Ovo', serif" }}>Thank you for your feedback, {name}.<br/><br/>We'll miss you, but we will keep you in our hearts on this special day.</p>
           </motion.div>
         ) : currentView === 'card' ? (
           <motion.div
@@ -309,13 +322,7 @@ function App() {
                 muted
                 playsInline
                 className="absolute top-0 left-1/2 -translate-x-1/2 w-[100vw] h-full object-cover -z-10 pointer-events-none"
-                onTimeUpdate={(e) => {
-                  if (e.target.currentTime >= 3) {
-                    setShowTopText(prev => prev ? prev : true);
-                  } else {
-                    setShowTopText(prev => !prev ? prev : false);
-                  }
-                }}
+
               >
                 <source src="/bg-top-video.mp4" type="video/mp4" />
               </video>
@@ -334,8 +341,8 @@ function App() {
               <motion.div
                 className="flex flex-col items-center justify-center min-h-[85vh] w-full relative z-40 text-[#5b3904] pt-[80px]"
                 initial={{ opacity: 0 }}
-                animate={{ opacity: showTopText ? 1 : 0 }}
-                transition={{ duration: 2 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 1, delay: 2.5 }}
               >
                 <div className="text-center mb-12">
                   <div className="text-[34px] pb-1" style={{
@@ -426,7 +433,7 @@ function App() {
                 <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} className="relative z-20 text-gray-700 tracking-wide text-center max-w-2xl mx-auto" style={{ fontFamily: "var(--t-headline-font, 'Rochester', cursive)" }}>
                   <p className="italic text-lg text-[#b08d57]">We</p>
                   <p className="text-lg md:text-xl mb-2">Mr. Kassim V A &amp; Mrs. Fathima Beevi</p>
-                  <p className="text-sm md:text-base leading-relaxed opacity-80 mb-2">
+                  <p className="text-lg leading-relaxed opacity-80 mb-2">
                     Bismitha Manzil<br />Kunnunpuram Dharga line<br />Bazar PO Alappuzha
                   </p>
                   <motion.p variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} className="text-sm font-medium text-[#b08d57]">Ph: 80-78894648, 7306669784</motion.p>
@@ -438,7 +445,7 @@ function App() {
                   </p>
                 </motion.div>
 
-                <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} className="flex flex-col items-center justify-center gap-4 my-12 text-gray-800 text-center relative z-20">
+                <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} className="flex flex-col items-center justify-center gap-4 mb-12 text-gray-800 text-center relative z-20">
                   <motion.h2
                     whileHover={{ scale: 1.05 }}
                     className="text-5xl md:text-7xl pb-1"
@@ -479,7 +486,7 @@ function App() {
 
                   <div className="mt-8 text-gray-700 tracking-wide" style={{ fontFamily: "var(--t-headline-font, 'Rochester', cursive)" }}>
                     <p className="text-base md:text-lg italic font-medium mb-2">S/O Mr O Kalam &amp; Mrs. Haseena Kalam</p>
-                    <p className="text-sm md:text-base leading-relaxed opacity-80">
+                    <p className="text-lg leading-relaxed opacity-80">
                       Bismi Manzil<br />Dewaswam Purayidam<br />Bazar P O Alappuzha
                     </p>
                   </div>
