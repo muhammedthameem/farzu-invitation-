@@ -113,7 +113,7 @@ const Envelope = ({ onOpenComplete, children }) => {
               
               {/* Initials */}
               <span className={`font-[Pinyon_Script] font-script text-[3.5rem] leading-none transition-all duration-[2000ms] ${isGlowing ? 'gold-glow-text drop-shadow-glow' : 'gold-text'}`} style={{fontFamily: "'Pinyon Script', cursive"}}>
-                B<span className="text-[2rem] opacity-90 mx-1 font-serif">&amp;</span>H
+                F<span className="text-[2rem] opacity-90 mx-1 font-serif">&amp;</span>H
               </span>
             </div>
           </motion.div>
