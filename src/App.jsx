@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Confetti from 'react-confetti';
-import { Heart, MapPin, Music, ChevronDown } from 'lucide-react';
+import { Heart, MapPin, Music, Navigation, ChevronDown } from 'lucide-react';
 import { useWindowSize } from 'react-use';
 import CountdownTimer from './components/CountdownTimer';
 import ScheduleOfEvents from './components/ScheduleOfEvents';
@@ -17,6 +17,7 @@ function App() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [glowStage, setGlowStage] = useState('none'); // 'none', 'in', 'out'
   const [showTopText, setShowTopText] = useState(false);
+  const [heroVideoReady, setHeroVideoReady] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { width, height } = useWindowSize();
@@ -322,19 +323,22 @@ function App() {
             transition={{ duration: 1.5 }}
             className="w-full max-w-4xl z-10 relative"
           >
-            <motion.div
-              variants={containerVariants}
-              initial="hidden"
-              animate="visible"
-              className="absolute top-0 left-0 w-full h-[85vh] -z-10"
-            >
-              <video
+            <div className="absolute top-0 left-0 w-full h-[85vh] -z-10">
+              <motion.video
                 autoPlay
                 muted
                 playsInline
                 preload="auto"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: heroVideoReady ? 1 : 0 }}
+                transition={{ duration: 1.6, ease: "easeInOut" }}
+                onLoadedData={() => setHeroVideoReady(true)}
+                onPlaying={() => setHeroVideoReady(true)}
                 onTimeUpdate={(e) => {
                   const video = e.currentTarget;
+                  if (!heroVideoReady) {
+                    setHeroVideoReady(true);
+                  }
                   if (!showTopText && video.currentTime >= 10) {
                     setShowTopText(true);
                     setShowConfetti(true);
@@ -363,6 +367,7 @@ function App() {
                   }
                 }}
                 onError={() => {
+                  setHeroVideoReady(true);
                   setShowTopText(true);
                   setShowConfetti(true);
                 }}
@@ -370,11 +375,11 @@ function App() {
 
               >
                 <source src="/bg-top-video.mp4#t=0.001" type="video/mp4" />
-              </video>
+              </motion.video>
 
               {/* Gradient overlay to blend video with the background */}
               <div className="absolute bottom-[-3px] left-1/2 -translate-x-1/2 w-[100vw] h-30 bg-gradient-to-t from-[#F9F0E0] via-[#F9F0E0]/80 to-transparent z-0 pointer-events-none"></div>
-            </motion.div>
+            </div>
 
             <motion.div
               variants={containerVariants}
@@ -632,15 +637,47 @@ function App() {
 
                     <motion.a
                       whileHover={{ y: -4, scale: 1.02 }}
-                      transition={{ duration: 0.35 }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ duration: 0.3 }}
                       href="https://maps.app.goo.gl/m7E1jHFWsq2Cb9hu7"
                       target="_blank"
                       rel="noreferrer"
-                      className="w-full max-w-[320px] mb-4 overflow-hidden rounded-xl border border-gray-200 shadow-sm hover:shadow-md relative group block cursor-pointer"
+                      aria-label="Open Gregorian Convention Centre in Google Maps"
+                      className="w-full max-w-[320px] mb-4 overflow-hidden rounded-xl border border-[#B48C3D]/40 shadow-md hover:shadow-lg relative group block cursor-pointer"
                     >
                       <img src="/img-greg.png" alt="Gregorian Convention Centre, Punnapra, Alappuzha" className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500" />
-                      <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                        <MapPin size={36} className="text-white drop-shadow-md" />
+
+                      {/* Subtle light sweep so mobile users notice the card is interactive */}
+                      <motion.div
+                        aria-hidden="true"
+                        className="absolute inset-0 pointer-events-none"
+                        style={{
+                          background: "linear-gradient(115deg, transparent 35%, rgba(255, 250, 235, 0.28) 50%, transparent 65%)"
+                        }}
+                        animate={{ x: ["-120%", "140%"] }}
+                        transition={{ duration: 2.4, repeat: Infinity, repeatDelay: 2.8, ease: "easeInOut" }}
+                      />
+
+                      {/* Always-visible mobile-friendly tap cue */}
+                      <div className="absolute inset-x-0 bottom-0 pt-8 pb-3 px-3 bg-gradient-to-t from-black/65 via-black/25 to-transparent flex items-center justify-center">
+                        <motion.div
+                          animate={{ y: [0, -3, 0] }}
+                          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F9F0E0]/95 text-[#5b3904] border border-[#B48C3D]/45 shadow-md backdrop-blur-sm"
+                          style={{ fontFamily: "'Ovo', serif" }}
+                        >
+                          <span className="relative flex h-2 w-2">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#B48C3D] opacity-75"></span>
+                            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#B48C3D]"></span>
+                          </span>
+                          <Navigation size={13} className="text-[#B48C3D] shrink-0" />
+                          <span className="text-xs tracking-wide font-medium">Tap for Location</span>
+                        </motion.div>
+                      </div>
+
+                      {/* Desktop hover tint */}
+                      <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+                        <MapPin size={34} className="text-white drop-shadow-md -translate-y-4" />
                       </div>
                     </motion.a>
 
