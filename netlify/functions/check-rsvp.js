@@ -1,4 +1,4 @@
-exports.handler = async (event) => {
+export const handler = async (event) => {
   const { name } = event.queryStringParameters;
   if (!name) {
     return { statusCode: 400, body: JSON.stringify({ error: "Name is required" }) };
