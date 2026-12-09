@@ -35,7 +35,7 @@ const CountdownTimer = () => {
       if (dist < 0) {
         const container = containerRef.current.querySelector('#countdownContainer');
         if (container) {
-            container.innerHTML = '<div style="font-family: Ovo, serif; font-size: 24px; color: #7B1E26; padding: 20px;">See you there!</div>';
+            container.innerHTML = '<div style="font-family: Ovo, serif; font-size: 24px; color: #B48C3D; padding: 20px;">See you there!</div>';
         }
         return;
       }
@@ -110,7 +110,7 @@ const CountdownTimer = () => {
         #countdownContainer { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 40px 20px; }
         .time-block { text-align: center; }
         .number-wrap { overflow: hidden; height: 56px; display: flex; align-items: center; justify-content: center; }
-        .number { font-size: 45px; font-family: 'Ovo', serif; line-height: 1.2; display: block; white-space: nowrap; background: linear-gradient(105deg, #7B1E26 0%, #7B1E26 25%, #9E2A35 46%, #B83B48 52%, #9E2A35 58%, #7B1E26 75%, #7B1E26 100%); background-size: 300% 100%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; clip-path: inset(0 100% 0 0); transition: transform 0.55s cubic-bezier(0.25, 0.1, 0.25, 1), opacity 0.55s ease; }
+        .number { font-size: 45px; font-family: 'Ovo', serif; line-height: 1.2; display: block; white-space: nowrap; background: linear-gradient(105deg, #B48C3D 0%, #B48C3D 25%, #cda95a 46%, #d8ba72 52%, #cda95a 58%, #B48C3D 75%, #B48C3D 100%); background-size: 300% 100%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; clip-path: inset(0 100% 0 0); transition: transform 0.55s cubic-bezier(0.25, 0.1, 0.25, 1), opacity 0.55s ease; }
         .number.revealed { animation: inkReveal 1.1s cubic-bezier(0.4, 0, 0.2, 1) forwards, candleShimmer 4.5s ease-in-out 1.1s infinite; }
         #tb-days .number.revealed { animation-delay: 0s, 1.1s; }
         #tb-hours .number.revealed { animation-delay: 0.18s, 1.28s; }
@@ -120,19 +120,19 @@ const CountdownTimer = () => {
         @keyframes candleShimmer { 0% { background-position: 100% 0; } 50% { background-position: 0% 0; } 100% { background-position: 100% 0; } }
         .number.flip-out { transform: translateY(-60%); opacity: 0; }
         .number.flip-in { transform: translateY(60%); opacity: 0; transition: none; }
-        .label { font-size: 19px; margin-top: 8px; font-weight: 400; color: #7B1E26; font-family: 'Ovo', serif; opacity: 0; transition: opacity 0.8s ease; }
+        .label { font-size: 19px; margin-top: 8px; font-weight: 400; color: #B48C3D; font-family: 'Ovo', serif; opacity: 0; transition: opacity 0.8s ease; }
         .label.revealed { opacity: 0.85; }
         #tb-days .label.revealed { transition-delay: 0.9s; }
         #tb-hours .label.revealed { transition-delay: 1.08s; }
         #tb-mins .label.revealed { transition-delay: 1.26s; }
         #tb-secs .label.revealed { transition-delay: 1.44s; }
-        .separator { font-size: 52px; margin-top: -40px; color: #7B1E26; line-height: 1; font-family: 'Ovo', serif; opacity: 0; transition: opacity 0.6s ease; }
+        .separator { font-size: 52px; margin-top: -40px; color: #B48C3D; line-height: 1; font-family: 'Ovo', serif; opacity: 0; transition: opacity 0.6s ease; }
         .separator.revealed { opacity: 0.9; }
         .sep1.revealed { transition-delay: 0.25s; }
         .sep2.revealed { transition-delay: 0.43s; }
         .sep3.revealed { transition-delay: 0.61s; }
       `}</style>
-      <div className="text-center text-3xl md:text-4xl text-[#7B1E26] mb-[-10px] mt-8" style={{ fontFamily: "var(--t-headline-font, 'Rochester', cursive)" }}>
+      <div className="text-center text-3xl md:text-4xl text-[#B48C3D] mb-[-10px] mt-8" style={{ fontFamily: "var(--t-headline-font, 'Rochester', cursive)" }}>
         The Celebration Begins In
       </div>
       <div id="countdownContainer">

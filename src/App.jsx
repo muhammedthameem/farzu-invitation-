@@ -6,6 +6,7 @@ import { useWindowSize } from 'react-use';
 import CountdownTimer from './components/CountdownTimer';
 import ScheduleOfEvents from './components/ScheduleOfEvents';
 import ScratchDateSection from './components/ScratchDateSection';
+import FloatingSparkles from './components/FloatingSparkles';
 
 function App() {
   const [attendingStatus, setAttendingStatus] = useState(null); // 'yes', 'no', or null
@@ -180,15 +181,17 @@ function App() {
       {currentView !== 'form' && currentView !== 'seal' && currentView !== 'video' && (
         <button
           onClick={toggleAudio}
-          className="fixed top-4 right-4 z-50 p-3 bg-[#F9F0E0]/85 backdrop-blur-md rounded-full shadow-lg border border-[#7B1E26]/30 hover:bg-[#F3E5D0] transition duration-300"
+          className="fixed top-4 right-4 z-50 p-3 bg-[#F9F0E0]/80 backdrop-blur-md rounded-full shadow-lg border border-[#B48C3D]/30 hover:bg-[#F9F0E0] transition duration-300"
         >
-          <Music className={`text-[#7B1E26] ${isPlaying ? 'animate-pulse' : ''}`} size={24} />
+          <Music className={`text-[#B48C3D] ${isPlaying ? 'animate-pulse' : ''}`} size={24} />
         </button>
       )}
 
+      {currentView === 'card' && <FloatingSparkles />}
+
       {currentView === 'card' && showConfetti && (
         <div className="fixed inset-0 z-[100] pointer-events-none">
-          <Confetti width={width} height={height} recycle={false} numberOfPieces={500} colors={['#7B1E26', '#9E2A35', '#4A0E14', '#D6B88D', '#F3E5D0', '#B48C3D']} />
+          <Confetti width={width} height={height} recycle={false} numberOfPieces={500} colors={['#B48C3D', '#dab970', '#f6c54e', '#cda95a', '#6a4a0c', '#322204']} />
         </div>
       )}
 
@@ -226,14 +229,28 @@ function App() {
           >
             <div className="absolute left-[50%] -translate-x-[50%] w-[100vw] h-full top-0 -z-10 pointer-events-none" style={{ minHeight: "462px" }}>
               <img alt="Background" className="absolute inset-0 w-full h-full object-cover object-top" src="/bg-in.png" />
-              <img src="/flower-1.webp" alt="Flower Top Right" className="absolute right-0 md:right-8 w-[40%] max-w-[150px] md:max-w-[220px] object-contain drop-shadow-md" style={{ top: "-135px" }} />
-              <img src="/flower-2.webp" alt="Flower Bottom Left" className="absolute left-0 md:left-8 w-[40%] max-w-[150px] md:max-w-[220px] object-contain drop-shadow-md" style={{ bottom: "-72px" }} />
+              <motion.img
+                src="/flower-1.webp"
+                alt="Flower Top Right"
+                animate={{ rotate: [0, 2, 0], y: [0, -5, 0] }}
+                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute right-0 md:right-8 w-[40%] max-w-[150px] md:max-w-[220px] object-contain drop-shadow-md"
+                style={{ top: "-135px" }}
+              />
+              <motion.img
+                src="/flower-2.webp"
+                alt="Flower Bottom Left"
+                animate={{ rotate: [0, -2, 0], y: [0, 5, 0] }}
+                transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute left-0 md:left-8 w-[40%] max-w-[150px] md:max-w-[220px] object-contain drop-shadow-md"
+                style={{ bottom: "-72px" }}
+              />
             </div>
             <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ repeat: Infinity, duration: 2 }}>
-              <Heart className="mx-auto text-[#7B1E26] mb-6" size={48} />
+              <Heart className="mx-auto text-[#B48C3D] mb-6" size={48} />
             </motion.div>
-            <h1 className="text-4xl md:text-5xl mb-4 text-[#7B1E26]" style={{ fontFamily: "var(--t-headline-font, 'Rochester', cursive)" }}>You're Invited!</h1>
-            <p className="text-[#5C3A3D] mb-8 text-xl" style={{ fontFamily: "'Ovo', serif" }}>We are thrilled to invite you to the wedding of our beloved daughter.</p>
+            <h1 className="text-4xl md:text-5xl mb-4 text-[#B48C3D]" style={{ fontFamily: "var(--t-headline-font, 'Rochester', cursive)" }}>You're Invited!</h1>
+            <p className="text-gray-600 mb-8 text-xl" style={{ fontFamily: "'Ovo', serif" }}>We are thrilled to invite you to the wedding of our beloved daughter.</p>
 
             <div className="mb-6">
               <input
@@ -241,38 +258,42 @@ function App() {
                 placeholder="Enter your name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-[#7B1E26]/30 focus:outline-none focus:ring-2 focus:ring-[#7B1E26]/40 bg-[#FDF8EF]/80 text-[#4A2528] text-center text-lg mb-6"
+                className="w-full px-4 py-3 rounded-xl border border-[#B48C3D]/30 focus:outline-none focus:ring-2 focus:ring-[#B48C3D]/50 bg-white/50 text-center text-lg mb-6"
               />
               <div className="flex flex-col items-center">
-                <label className="text-[#4A2528] font-medium mb-2" style={{ fontFamily: "'Ovo', serif" }}>Number of people</label>
+                <label className="text-gray-700 font-medium mb-2" style={{ fontFamily: "'Ovo', serif" }}>Number of people</label>
                 <input
                   type="number"
                   min="1"
                   placeholder="e.g. 2"
                   value={guestCount}
                   onChange={(e) => setGuestCount(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-[#7B1E26]/30 focus:outline-none focus:ring-2 focus:ring-[#7B1E26]/40 bg-[#FDF8EF]/80 text-[#4A2528] text-center text-lg"
+                  className="w-full px-4 py-3 rounded-xl border border-[#B48C3D]/30 focus:outline-none focus:ring-2 focus:ring-[#B48C3D]/50 bg-white/50 text-center text-lg"
                 />
               </div>
             </div>
 
-            <p className="text-lg font-medium text-[#4A2528] mb-4" style={{ fontFamily: "'Ovo', serif" }}>Will you be attending?</p>
+            <p className="text-lg font-medium text-gray-700 mb-4" style={{ fontFamily: "'Ovo', serif" }}>Will you be attending?</p>
 
             <div className="flex gap-4 justify-center">
-              <button
+              <motion.button
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
                 onClick={() => handleRSVP('yes')}
                 disabled={!name.trim() || isSubmitting}
-                className="px-6 py-3 bg-gradient-to-r from-[#9E2A35] to-[#7B1E26] text-[#F9F0E0] font-semibold rounded-xl hover:shadow-lg hover:scale-105 transition duration-300 disabled:opacity-50 disabled:hover:scale-100 min-w-[120px]"
+                className="px-6 py-3 bg-gradient-to-r from-[#dab970] to-[#B48C3D] text-white font-semibold rounded-xl hover:shadow-lg transition duration-300 disabled:opacity-50 min-w-[120px]"
               >
                 {isSubmitting ? 'Checking...' : 'Yes, I will!'}
-              </button>
-              <button
+              </motion.button>
+              <motion.button
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.96 }}
                 onClick={() => handleRSVP('no')}
                 disabled={!name.trim() || isSubmitting}
-                className="px-6 py-3 bg-[#FBF4E8] text-[#7B1E26] border border-[#7B1E26]/30 font-semibold rounded-xl hover:bg-[#F3E5D0] transition duration-300 disabled:opacity-50 min-w-[120px]"
+                className="px-6 py-3 bg-white text-[#B48C3D] border border-[#B48C3D]/30 font-semibold rounded-xl hover:bg-[#F9F0E0] transition duration-300 disabled:opacity-50 min-w-[120px]"
               >
                 {isSubmitting ? 'Checking...' : "Sorry, I can't"}
-              </button>
+              </motion.button>
             </div>
             {rsvpError && (
               <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 text-red-500 font-semibold text-sm">
@@ -289,14 +310,28 @@ function App() {
           >
             <div className="absolute left-[50%] -translate-x-[50%] w-[100vw] h-full top-0 -z-10 pointer-events-none" style={{ minHeight: "462px" }}>
               <img alt="Background" className="absolute inset-0 w-full h-full object-cover object-top" src="/bg-in.png" />
-              <img src="/flower-1.webp" alt="Flower Top Right" className="absolute right-0 md:right-8 w-[40%] max-w-[150px] md:max-w-[220px] object-contain drop-shadow-md" style={{ top: "-135px" }} />
-              <img src="/flower-2.webp" alt="Flower Bottom Left" className="absolute left-0 md:left-8 w-[40%] max-w-[150px] md:max-w-[220px] object-contain drop-shadow-md" style={{ bottom: "-72px" }} />
+              <motion.img
+                src="/flower-1.webp"
+                alt="Flower Top Right"
+                animate={{ rotate: [0, 2, 0], y: [0, -5, 0] }}
+                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute right-0 md:right-8 w-[40%] max-w-[150px] md:max-w-[220px] object-contain drop-shadow-md"
+                style={{ top: "-135px" }}
+              />
+              <motion.img
+                src="/flower-2.webp"
+                alt="Flower Bottom Left"
+                animate={{ rotate: [0, -2, 0], y: [0, 5, 0] }}
+                transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute left-0 md:left-8 w-[40%] max-w-[150px] md:max-w-[220px] object-contain drop-shadow-md"
+                style={{ bottom: "-72px" }}
+              />
             </div>
             <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ repeat: Infinity, duration: 2 }}>
-              <Heart className="mx-auto text-[#7B1E26] mb-6" size={48} />
+              <Heart className="mx-auto text-[#B48C3D] mb-6" size={48} />
             </motion.div>
-            <h2 className="text-4xl md:text-5xl mb-4 text-[#7B1E26]" style={{ fontFamily: "var(--t-headline-font, 'Rochester', cursive)" }}>Thank You!</h2>
-            <p className="text-[#4A2528] text-xl" style={{ fontFamily: "'Ovo', serif" }}>Thank you for your feedback, {name}.<br /><br />We'll miss you, but we will keep you in our hearts on this special day.</p>
+            <h2 className="text-4xl md:text-5xl mb-4 text-[#B48C3D]" style={{ fontFamily: "var(--t-headline-font, 'Rochester', cursive)" }}>Thank You!</h2>
+            <p className="text-gray-700 text-xl" style={{ fontFamily: "'Ovo', serif" }}>Thank you for your feedback, {name}.<br /><br />We'll miss you, but we will keep you in our hearts on this special day.</p>
           </motion.div>
         ) : currentView === 'card' ? (
           <motion.div
@@ -368,14 +403,26 @@ function App() {
             >
 
               <motion.div
-                className="flex flex-col items-center justify-center min-h-[85vh] w-full relative z-40 text-[#5B1A20] pt-[80px]"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: showTopText ? 1 : 0 }}
-                transition={{ duration: 1, ease: "easeOut" }}
+                className="flex flex-col items-center justify-center min-h-[85vh] w-full relative z-40 text-[#5b3904] pt-[80px]"
+                initial="hidden"
+                animate={showTopText ? "visible" : "hidden"}
+                variants={{
+                  hidden: { opacity: 0 },
+                  visible: {
+                    opacity: 1,
+                    transition: { duration: 0.6, staggerChildren: 0.2 }
+                  }
+                }}
               >
-                <div className="text-center mb-8">
+                <motion.div
+                  variants={{
+                    hidden: { opacity: 0, y: 18 },
+                    visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: "easeOut" } }
+                  }}
+                  className="text-center mb-8"
+                >
                   <div
-                    className="text-base md:text-lg tracking-wide text-[#5B1A20] mb-1"
+                    className="text-base md:text-lg tracking-wide text-[#5b3904] mb-1"
                     style={{ fontFamily: "'Fraunces', serif" }}
                   >
                     Welcome to the
@@ -384,7 +431,7 @@ function App() {
                     className="text-[30px] md:text-[36px] px-3 pb-1"
                     style={{
                       fontFamily: "var(--t-headline-font, Arial, sans-serif)",
-                      background: "linear-gradient(105deg, #4A0E14 0%, #6D1822 25%, #9E2A35 46%, #B83B48 52%, #9E2A35 58%, #7B1E26 75%, #4A0E14 100%)",
+                      background: "linear-gradient(105deg, #322204 0%, #6a4a0c 25%, #dab970 46%, #f6c54e 52%, #cda95a 58%, #B48C3D 75%, #B48C3D 100%)",
                       backgroundSize: "300% 100%",
                       WebkitBackgroundClip: "text",
                       WebkitTextFillColor: "transparent",
@@ -395,19 +442,38 @@ function App() {
                     Nikkah Ceremony
                   </div>
                   <div className="flex items-center justify-center gap-3 mt-1">
-                    <span className="w-10 md:w-14 h-[1px] bg-gradient-to-r from-transparent to-[#7B1E26]/60" />
-                    <span className="text-base md:text-lg text-[#5B1A20]" style={{ fontFamily: "'Fraunces', serif" }}>
+                    <motion.span
+                      variants={{
+                        hidden: { scaleX: 0, opacity: 0 },
+                        visible: { scaleX: 1, opacity: 1, transition: { duration: 0.7, ease: "easeOut" } }
+                      }}
+                      className="w-10 md:w-14 h-[1px] bg-gradient-to-r from-transparent to-[#B48C3D]/70 origin-right"
+                    />
+                    <span className="text-base md:text-lg text-[#5b3904]" style={{ fontFamily: "'Fraunces', serif" }}>
                       of
                     </span>
-                    <span className="w-10 md:w-14 h-[1px] bg-gradient-to-l from-transparent to-[#7B1E26]/60" />
+                    <motion.span
+                      variants={{
+                        hidden: { scaleX: 0, opacity: 0 },
+                        visible: { scaleX: 1, opacity: 1, transition: { duration: 0.7, ease: "easeOut" } }
+                      }}
+                      className="w-10 md:w-14 h-[1px] bg-gradient-to-l from-transparent to-[#B48C3D]/70 origin-left"
+                    />
                   </div>
-                </div>
+                </motion.div>
 
-                <div className="text-center mb-20 leading-tight" style={{ fontFamily: "var(--t-headline-font, Arial, sans-serif)" }}>
+                <motion.div
+                  variants={{
+                    hidden: { opacity: 0, y: 20, scale: 0.96 },
+                    visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.9, ease: "easeOut" } }
+                  }}
+                  className="text-center mb-20 leading-tight"
+                  style={{ fontFamily: "var(--t-headline-font, Arial, sans-serif)" }}
+                >
                   <div
                     className="text-4xl md:text-[46px] px-3 pb-1"
                     style={{
-                      background: "linear-gradient(105deg, #4A0E14 0%, #6D1822 25%, #9E2A35 46%, #B83B48 52%, #9E2A35 58%, #7B1E26 75%, #4A0E14 100%)",
+                      background: "linear-gradient(105deg, #322204 0%, #6a4a0c 25%, #dab970 46%, #f6c54e 52%, #cda95a 58%, #B48C3D 75%, #B48C3D 100%)",
                       backgroundSize: "300% 100%",
                       WebkitBackgroundClip: "text",
                       WebkitTextFillColor: "transparent",
@@ -417,11 +483,17 @@ function App() {
                   >
                     Dr. Farzana Nazar
                   </div>
-                  <div className="text-2xl md:text-[28px] my-1 font-serif text-[#5B1A20]">&amp;</div>
+                  <motion.div
+                    animate={{ scale: [1, 1.08, 1] }}
+                    transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                    className="text-2xl md:text-[28px] my-1 font-serif text-[#5b3904]"
+                  >
+                    &amp;
+                  </motion.div>
                   <div
                     className="text-4xl md:text-[46px] px-3 pb-1"
                     style={{
-                      background: "linear-gradient(105deg, #4A0E14 0%, #6D1822 25%, #9E2A35 46%, #B83B48 52%, #9E2A35 58%, #7B1E26 75%, #4A0E14 100%)",
+                      background: "linear-gradient(105deg, #322204 0%, #6a4a0c 25%, #dab970 46%, #f6c54e 52%, #cda95a 58%, #B48C3D 75%, #B48C3D 100%)",
                       backgroundSize: "300% 100%",
                       WebkitBackgroundClip: "text",
                       WebkitTextFillColor: "transparent",
@@ -431,12 +503,12 @@ function App() {
                   >
                     Muhammed Hussain
                   </div>
-                </div>
+                </motion.div>
 
                 <motion.div
                   animate={{ y: [0, 10, 0] }}
                   transition={{ repeat: Infinity, duration: 2 }}
-                  className="flex flex-col items-center justify-center mt-8 absolute bottom-[-52px] pb-8 text-[#5B1A20]"
+                  className="flex flex-col items-center justify-center mt-8 absolute bottom-[-52px] pb-8 text-[#5b3904]"
                 >
                   <span className="text-2xl md:text-3xl mb-1" style={{ fontFamily: "var(--t-headline-font, Arial, sans-serif)" }}>Scroll down</span>
                   <ChevronDown size={40} strokeWidth={1} />
@@ -452,13 +524,21 @@ function App() {
               <div className="absolute top-0 left-0 w-full  bg-gradient-to-b from-[#F9F0E0] to-transparent z-20 pointer-events-none"></div>
               {/* Flowers placed at the top corners of the background */}
               <motion.img
-                variants={itemVariants}
+                initial={{ opacity: 0, x: -30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                animate={{ rotate: [0, -2, 0], y: [0, 6, 0] }}
+                transition={{ opacity: { duration: 0.8 }, x: { duration: 0.8 }, rotate: { duration: 6.5, repeat: Infinity, ease: "easeInOut" }, y: { duration: 6.5, repeat: Infinity, ease: "easeInOut" } }}
                 src="/flower-2.webp"
                 alt="Flower Deco"
                 className="absolute -top-16 md:-top-32 lg:-top-48 left-0 w-[45%] max-w-[160px] md:max-w-[250px] lg:max-w-[350px] z-10 pointer-events-none drop-shadow-md object-contain"
               />
               <motion.img
-                variants={itemVariants}
+                initial={{ opacity: 0, x: 30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                animate={{ rotate: [0, 2, 0], y: [0, -6, 0] }}
+                transition={{ opacity: { duration: 0.8 }, x: { duration: 0.8 }, rotate: { duration: 7, repeat: Infinity, ease: "easeInOut" }, y: { duration: 7, repeat: Infinity, ease: "easeInOut" } }}
                 src="/flower-1.webp"
                 alt="Flower Deco"
                 className="absolute -top-16 md:-top-32 lg:-top-48 right-0 w-[45%] max-w-[160px] md:max-w-[250px] lg:max-w-[350px] z-10 pointer-events-none drop-shadow-md object-contain"
@@ -480,32 +560,32 @@ function App() {
                 />
 
 
-                <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} className="relative z-20 text-[#4A2528] tracking-wide text-center max-w-2xl mx-auto px-4" style={{ fontFamily: "'Ovo', serif" }}>
-                  <p className="italic text-sm md:text-base text-[#8C3B42] mb-5 leading-relaxed">
+                <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} className="relative z-20 text-gray-700 tracking-wide text-center max-w-2xl mx-auto px-4" style={{ fontFamily: "'Ovo', serif" }}>
+                  <p className="italic text-sm md:text-base text-[#b08d57] mb-5 leading-relaxed">
                     &ldquo;In the name of Allah,<br />the most Beneficent and Merciful&rdquo;
                   </p>
-                  <p className="text-lg md:text-xl font-normal text-[#4A1C1F] mb-2">Mr. Nazar Y. H. &amp; Mrs. Fathima Beevi</p>
-                  <p className="text-sm md:text-base leading-relaxed text-[#5C3A3D] mb-2">
+                  <p className="text-lg md:text-xl font-normal text-gray-800 mb-2">Mr. Nazar Y. H. &amp; Mrs. Fathima Beevi</p>
+                  <p className="text-sm md:text-base leading-relaxed text-gray-600 mb-2">
                     Darul Arhama, Kunnumpuram, Zachariya Ward, Alappuzha.
                   </p>
-                  <motion.p variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} className="text-sm text-[#8C3B42]">Ph: 9747396026, 9447678300</motion.p>
+                  <motion.p variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} className="text-sm text-[#b08d57]">Ph: 9747396026, 9447678300</motion.p>
                 </motion.div>
 
                 <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} className="relative z-20 my-8 max-w-xl mx-auto text-center px-4" style={{ fontFamily: "'Ovo', serif" }}>
-                  <p className="italic text-base text-[#8C3B42] mb-2">We,</p>
-                  <p className="italic text-base md:text-lg text-[#5C3A3D] leading-relaxed">
+                  <p className="italic text-base text-[#b08d57] mb-2">We,</p>
+                  <p className="italic text-base md:text-lg text-gray-600 leading-relaxed">
                     Cordially invite your esteemed presence with family<br />
                     on the auspicious occasion of the marriage of our beloved daughter
                   </p>
                 </motion.div>
 
-                <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} className="flex flex-col items-center justify-center gap-2 mb-12 text-[#4A1C1F] text-center relative z-20 px-4">
+                <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} className="flex flex-col items-center justify-center gap-2 mb-12 text-gray-800 text-center relative z-20 px-4">
                   <motion.h2
                     whileHover={{ scale: 1.03 }}
                     className="text-4xl md:text-5xl font-normal pb-1"
                     style={{
                       fontFamily: "var(--t-headline-font, 'Rochester', cursive)",
-                      background: "linear-gradient(105deg, #4A0E14 0%, #6D1822 25%, #9E2A35 46%, #B83B48 52%, #9E2A35 58%, #7B1E26 75%, #4A0E14 100%)",
+                      background: "linear-gradient(105deg, #322204 0%, #6a4a0c 25%, #dab970 46%, #f6c54e 52%, #cda95a 58%, #B48C3D 75%, #B48C3D 100%)",
                       backgroundSize: "300% 100%",
                       WebkitBackgroundClip: "text",
                       WebkitTextFillColor: "transparent",
@@ -517,11 +597,11 @@ function App() {
                     Dr. Farzana Nazar
                   </motion.h2>
 
-                  <p className="text-xs md:text-sm text-[#5C3A3D] max-w-md leading-relaxed" style={{ fontFamily: "'Ovo', serif" }}>
+                  <p className="text-xs md:text-sm text-gray-600 max-w-md leading-relaxed" style={{ fontFamily: "'Ovo', serif" }}>
                     (Granddaughter of Late. Yoosuf Haji &amp; Haji Saidu Muhammed (Ziya))
                   </p>
 
-                  <motion.div className="text-xl md:text-2xl font-serif italic text-[#8C3B42] my-2" style={{ fontFamily: "'Ovo', serif" }}>
+                  <motion.div className="text-xl md:text-2xl font-serif italic text-[#b08d57] my-2" style={{ fontFamily: "'Ovo', serif" }}>
                     with
                   </motion.div>
 
@@ -530,7 +610,7 @@ function App() {
                     className="text-4xl md:text-5xl font-normal pb-1"
                     style={{
                       fontFamily: "var(--t-headline-font, 'Rochester', cursive)",
-                      background: "linear-gradient(105deg, #4A0E14 0%, #6D1822 25%, #9E2A35 46%, #B83B48 52%, #9E2A35 58%, #7B1E26 75%, #4A0E14 100%)",
+                      background: "linear-gradient(105deg, #322204 0%, #6a4a0c 25%, #dab970 46%, #f6c54e 52%, #cda95a 58%, #B48C3D 75%, #B48C3D 100%)",
                       backgroundSize: "300% 100%",
                       WebkitBackgroundClip: "text",
                       WebkitTextFillColor: "transparent",
@@ -542,9 +622,9 @@ function App() {
                     Muhammed Hussain
                   </motion.h2>
 
-                  <div className="mt-3 text-[#5C3A3D] tracking-wide max-w-md" style={{ fontFamily: "'Ovo', serif" }}>
+                  <div className="mt-3 text-gray-600 tracking-wide max-w-md" style={{ fontFamily: "'Ovo', serif" }}>
                     <p className="text-sm md:text-base mb-1">(S/o. Mr. Najeeb A. &amp; Mrs. Raseena S.</p>
-                    <p className="text-xs md:text-sm text-[#5C3A3D] mb-1">
+                    <p className="text-xs md:text-sm text-gray-600 mb-1">
                       (Grandson of Late. Abdul Khader &amp; T. A. Sharaf)
                     </p>
                     <p className="text-sm md:text-base leading-relaxed">
@@ -558,42 +638,51 @@ function App() {
 
                 {/* Location Section */}
                 <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.1 }} className="w-full relative z-20 px-4">
-                  <h2 className="text-3xl md:text-4xl font-normal text-[#7B1E26] text-center mb-6" style={{ fontFamily: "var(--t-headline-font, 'Rochester', cursive)" }}>
+                  <h2 className="text-3xl md:text-4xl font-normal text-[#B48C3D] text-center mb-6" style={{ fontFamily: "var(--t-headline-font, 'Rochester', cursive)" }}>
                     Location
                   </h2>
-                  <div className="flex flex-col items-center text-center max-w-md mx-auto text-[#4A2528]">
-                    <h3 className="text-xl md:text-2xl font-normal mb-1 text-[#4A1C1F]" style={{ fontFamily: "'Ovo', serif" }}>
+                  <div className="flex flex-col items-center text-center max-w-md mx-auto text-gray-700">
+                    <h3 className="text-xl md:text-2xl font-normal mb-1 text-gray-800" style={{ fontFamily: "'Ovo', serif" }}>
                       Gregorian Convention Centre
                     </h3>
-                    <p className="text-base text-[#5C3A3D] mb-6" style={{ fontFamily: "'Ovo', serif" }}>
+                    <p className="text-base text-gray-600 mb-6" style={{ fontFamily: "'Ovo', serif" }}>
                       Punnapra, Alappuzha
                     </p>
 
-                    <a href="https://maps.app.goo.gl/m7E1jHFWsq2Cb9hu7" target="_blank" rel="noreferrer" className="w-full max-w-[320px] mb-4 overflow-hidden rounded-xl border border-[#7B1E26]/20 relative group block cursor-pointer">
+                    <motion.a
+                      whileHover={{ y: -4, scale: 1.02 }}
+                      transition={{ duration: 0.35 }}
+                      href="https://maps.app.goo.gl/m7E1jHFWsq2Cb9hu7"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-full max-w-[320px] mb-4 overflow-hidden rounded-xl border border-gray-200 shadow-sm hover:shadow-md relative group block cursor-pointer"
+                    >
                       <img src="/img-greg.png" alt="Gregorian Convention Centre, Punnapra, Alappuzha" className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500" />
-                      <div className="absolute inset-0 bg-[#4A0E14]/35 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                        <MapPin size={36} className="text-[#F9F0E0] drop-shadow-md" />
+                      <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <MapPin size={36} className="text-white drop-shadow-md" />
                       </div>
-                    </a>
+                    </motion.a>
 
                     <a href="https://maps.app.goo.gl/m7E1jHFWsq2Cb9hu7" target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 max-w-[320px] hover:opacity-75 transition-opacity">
-                      <MapPin size={16} className="text-[#7B1E26] shrink-0" />
-                      <span className="text-xs sm:text-sm leading-snug text-[#4A2528]" style={{ fontFamily: "'Ovo', serif" }}>Gregorian Convention Centre, Punnapra, Alappuzha</span>
+                      <motion.span animate={{ y: [0, -2, 0] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }} className="inline-flex shrink-0">
+                        <MapPin size={16} className="text-[#B48C3D]" />
+                      </motion.span>
+                      <span className="text-xs sm:text-sm leading-snug" style={{ fontFamily: "'Ovo', serif" }}>Gregorian Convention Centre, Punnapra, Alappuzha</span>
                     </a>
                   </div>
                 </motion.div>
 
                 <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} className="mt-12 relative z-20 px-4 text-center">
-                  <p className="text-base italic text-[#8C3B42] mb-1" style={{ fontFamily: "'Ovo', serif" }}>
+                  <p className="text-base italic text-[#b08d57] mb-1" style={{ fontFamily: "'Ovo', serif" }}>
                     Sharing the happiness:
                   </p>
-                  <p className="text-lg md:text-xl font-normal text-[#4A1C1F]" style={{ fontFamily: "'Ovo', serif" }}>
+                  <p className="text-lg md:text-xl font-normal text-gray-800" style={{ fontFamily: "'Ovo', serif" }}>
                     Ashfaque Nazar &amp; Ahmed Yaseen Nazar
                   </p>
                 </motion.div>
 
-                <motion.div variants={itemVariants} className="mt-12 mb-10 relative z-20 px-4">
-                  <p className="text-2xl md:text-3xl text-[#7B1E26]" style={{ fontFamily: "var(--t-headline-font)" }}>We look forward to celebrating with you, <br /> {name}!</p>
+                <motion.div variants={itemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} className="mt-12 mb-10 relative z-20 px-4">
+                  <p className="text-2xl md:text-3xl text-[#B48C3D]" style={{ fontFamily: "var(--t-headline-font)" }}>We look forward to celebrating with you, <br /> {name}!</p>
                 </motion.div>
               </div>
             </div>

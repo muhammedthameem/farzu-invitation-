@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 
-const ScratchCard = ({ value, label, onReveal }) => {
+const ScratchCard = ({ value, label, index, onReveal }) => {
   const canvasRef = useRef(null);
   const isDrawingRef = useRef(false);
   const lastPointRef = useRef(null);
@@ -21,12 +21,12 @@ const ScratchCard = ({ value, label, onReveal }) => {
     if (!ctx) return;
     ctx.scale(dpr, dpr);
 
-    // Metallic warm beige & rose-champagne foil coating
+    // Metallic champagne-gold foil coating
     const grad = ctx.createLinearGradient(0, 0, size, size);
-    grad.addColorStop(0, '#f5ebdc');
-    grad.addColorStop(0.35, '#e8d4bc');
-    grad.addColorStop(0.55, '#eedbc4');
-    grad.addColorStop(1, '#d8b79b');
+    grad.addColorStop(0, '#f3e5cb');
+    grad.addColorStop(0.35, '#dfC496');
+    grad.addColorStop(0.55, '#ebd8b3');
+    grad.addColorStop(1, '#d3b27c');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
 
@@ -138,28 +138,52 @@ const ScratchCard = ({ value, label, onReveal }) => {
   };
 
   return (
-    <div className="flex flex-col items-center">
-      <div
-        className={`relative w-[92px] h-[92px] sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-xl border border-[#7B1E26]/25 shadow-[0_4px_14px_rgba(123,30,38,0.12)] overflow-hidden select-none transition-transform duration-300 ${
-          isRevealed ? 'scale-[1.03]' : ''
+    <motion.div
+      initial={{ opacity: 0, y: 20, scale: 0.94 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.6, delay: index * 0.15, ease: 'easeOut' }}
+      whileHover={!isRevealed ? { y: -4 } : undefined}
+      className="flex flex-col items-center"
+    >
+      <motion.div
+        animate={isRevealed ? { scale: [1, 1.08, 1.03] } : { scale: 1 }}
+        transition={{ duration: 0.45, ease: 'easeOut' }}
+        className={`relative w-[92px] h-[92px] sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-xl border border-[#d6be96] overflow-hidden select-none transition-shadow duration-500 ${
+          isRevealed
+            ? 'shadow-[0_6px_22px_rgba(180,140,61,0.28)] ring-1 ring-[#dab970]/60'
+            : 'shadow-[0_4px_14px_rgba(180,140,61,0.12)]'
         }`}
       >
         {/* Revealed Date Face */}
         <div
           className="absolute inset-0 flex items-center justify-center px-2 text-center"
           style={{
-            background: 'radial-gradient(circle at center, #fffdf9 35%, #f6ebdc 78%, #ebd5bd 100%)',
+            background: 'radial-gradient(circle at center, #fffdf9 35%, #f5ebd8 78%, #e8d4b0 100%)',
             fontFamily: "'Ovo', serif",
           }}
         >
           <span
             className={`${
               value.length > 4 ? 'text-lg sm:text-2xl' : 'text-2xl sm:text-3xl'
-            } text-[#7B1E26] tracking-wide`}
+            } text-[#7a5c2e] tracking-wide`}
           >
             {value}
           </span>
         </div>
+
+        {/* Subtle Shimmer Sweep Hint before reveal */}
+        {!isRevealed && (
+          <motion.div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none z-10"
+            style={{
+              background: 'linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.42) 50%, transparent 70%)',
+            }}
+            animate={{ x: ['-120%', '140%'] }}
+            transition={{ duration: 2.6, delay: index * 0.4, repeat: Infinity, repeatDelay: 2.2, ease: 'easeInOut' }}
+          />
+        )}
 
         {/* Scratchable Foil Layer */}
         <canvas
@@ -168,19 +192,19 @@ const ScratchCard = ({ value, label, onReveal }) => {
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className={`absolute inset-0 w-full h-full cursor-pointer touch-none transition-opacity duration-500 ${
+          className={`relative z-20 w-full h-full cursor-pointer touch-none transition-opacity duration-500 ${
             isRevealed ? 'opacity-0 pointer-events-none' : 'opacity-100'
           }`}
         />
-      </div>
+      </motion.div>
 
       <span
-        className="mt-2.5 text-[10px] sm:text-xs tracking-[0.28em] uppercase text-[#7A4448]"
+        className="mt-2.5 text-[10px] sm:text-xs tracking-[0.28em] uppercase text-[#8a7050]"
         style={{ fontFamily: "'Ovo', serif" }}
       >
         {label}
       </span>
-    </div>
+    </motion.div>
   );
 };
 
@@ -202,27 +226,40 @@ const ScratchDateSection = () => {
       className="relative z-20 w-full pt-16 pb-28 md:pt-20 md:pb-40 lg:pb-48 px-4 flex flex-col items-center text-center"
     >
       <h2
-        className="text-4xl md:text-5xl text-[#7B1E26] mb-2"
+        className="text-4xl md:text-5xl text-[#7a5c2e] mb-2"
         style={{ fontFamily: "'Pinyon Script', cursive" }}
       >
         The Date
       </h2>
 
       <p
-        className="text-sm sm:text-base text-[#5C3A3D] mb-8 flex items-center justify-center gap-2"
+        className="text-sm sm:text-base text-[#7a6242] mb-8 flex items-center justify-center gap-2"
         style={{ fontFamily: "'Ovo', serif" }}
       >
-        <span className="text-[#9E2A35] text-xs">&#10022;</span>
+        <motion.span
+          animate={{ rotate: [0, 180, 360], scale: [1, 1.25, 1] }}
+          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+          className="text-[#c59b43] text-xs inline-block"
+        >
+          &#10022;
+        </motion.span>
         <span>
-          {revealedCount === cards.length ? 'Save the date' : 'Scratch to reveal the date'}
+          {revealedCount === cards.length ? 'Save the date — 2 January 2027' : 'Scratch to reveal the date'}
         </span>
-        <span className="text-[#9E2A35] text-xs">&#10022;</span>
+        <motion.span
+          animate={{ rotate: [0, -180, -360], scale: [1, 1.25, 1] }}
+          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+          className="text-[#c59b43] text-xs inline-block"
+        >
+          &#10022;
+        </motion.span>
       </p>
 
       <div className="flex items-center justify-center gap-3 sm:gap-5 md:gap-7">
-        {cards.map((card) => (
+        {cards.map((card, index) => (
           <ScratchCard
             key={card.label}
+            index={index}
             value={card.value}
             label={card.label}
             onReveal={() => setRevealedCount((c) => c + 1)}

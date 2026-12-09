@@ -173,8 +173,8 @@ body {
 .wei-chevron {
     width: 10px;
     height: 10px;
-    border-right: 1.5px solid rgba(123, 30, 38, 0.65);
-    border-top: 1.5px solid rgba(123, 30, 38, 0.65);
+    border-right: 1.5px solid rgba(140, 100, 60, 0.6);
+    border-top: 1.5px solid rgba(140, 100, 60, 0.6);
     transform: rotate(-45deg);
     animation: weiChevron 2.4s 1.9s ease-in-out infinite;
 }
@@ -184,7 +184,7 @@ body {
     font-size: 11px;
     letter-spacing: 0.26em;
     text-transform: uppercase;
-    color: rgba(123, 30, 38, 0.8);
+    color: rgba(140, 100, 60, 0.75);
     animation: weiPulse 2.4s 1.6s ease-in-out infinite;
     white-space: nowrap;
 }

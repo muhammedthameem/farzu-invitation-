@@ -23,54 +23,70 @@ const ScheduleOfEvents = () => {
       </div>
 
       {/* Flower Decorations (unclipped) */}
-      <img
+      <motion.img
         src="/flower-1.webp"
         alt="Flower Deco"
+        animate={{ rotate: [0, 2, 0], y: [0, -5, 0] }}
+        transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
         className="absolute -top-[110px] right-0 w-32 md:w-48 lg:w-56 z-10 pointer-events-none drop-shadow-md object-contain opacity-90 translate-x-4"
       />
-      <img
+      <motion.img
         src="/flower-2.webp"
         alt="Flower Deco"
+        animate={{ rotate: [0, -2, 0], y: [0, 5, 0] }}
+        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
         className="absolute -bottom-[54px] left-0 w-32 md:w-48 lg:w-56 z-10 pointer-events-none drop-shadow-md object-contain opacity-90 -translate-x-4 translate-y-4"
       />
 
       <motion.div
-        variants={itemVariants}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.7 }}
+        transition={{ staggerChildren: 0.18 }}
         className="relative z-20 flex flex-col items-center text-center max-w-lg mx-auto py-6"
       >
-        <p
-          className="text-2xl md:text-3xl font-normal text-[#7B1E26] mb-6"
+        <motion.p
+          variants={itemVariants}
+          transition={{ duration: 0.7 }}
+          className="text-2xl md:text-3xl font-normal text-[#B48C3D] mb-6"
           style={{ fontFamily: "var(--t-headline-font, 'Rochester', cursive)" }}
         >
           &ldquo;Insha Allah&rdquo;
-        </p>
+        </motion.p>
 
-        <div className="mb-8" style={{ fontFamily: "'Ovo', serif" }}>
-          <p className="text-lg md:text-xl font-normal text-[#4A1C1F]">Saturday</p>
-          <p className="text-2xl md:text-3xl font-normal text-[#7B1E26] mt-1">2 January 2027</p>
-          <p className="text-sm md:text-base text-[#5C3A3D] mt-1">(24 Rajab 1448)</p>
-        </div>
+        <motion.div
+          variants={itemVariants}
+          transition={{ duration: 0.7 }}
+          className="mb-8"
+          style={{ fontFamily: "'Ovo', serif" }}
+        >
+          <p className="text-lg md:text-xl font-normal text-gray-700">Saturday</p>
+          <p className="text-2xl md:text-3xl font-normal text-[#B48C3D] mt-1">2 January 2027</p>
+          <p className="text-sm md:text-base text-gray-600 mt-1">(24 Rajab 1448)</p>
+        </motion.div>
 
-        <div className="w-24 h-px bg-[#7B1E26]/35 mb-8" />
+        <motion.div
+          initial={{ scaleX: 0, opacity: 0 }}
+          whileInView={{ scaleX: 1, opacity: 1 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.8, ease: 'easeOut' }}
+          className="w-24 h-px bg-[#B48C3D]/40 mb-8 origin-center"
+        />
 
-        <div>
+        <motion.div variants={itemVariants} transition={{ duration: 0.7 }}>
           <h2
-            className="text-3xl md:text-4xl font-normal text-[#7B1E26] mb-2"
+            className="text-3xl md:text-4xl font-normal text-[#B48C3D] mb-2"
             style={{ fontFamily: "var(--t-headline-font, 'Rochester', cursive)" }}
           >
             Nikkah
           </h2>
-          <p className="text-base text-[#8C3B42] italic" style={{ fontFamily: "'Ovo', serif" }}>
+          <p className="text-base text-gray-600 italic" style={{ fontFamily: "'Ovo', serif" }}>
             between
           </p>
-          <p className="text-lg md:text-xl font-normal text-[#4A1C1F] mt-1" style={{ fontFamily: "'Ovo', serif" }}>
+          <p className="text-lg md:text-xl font-normal text-gray-700 mt-1" style={{ fontFamily: "'Ovo', serif" }}>
             11.00 a.m. - 12.00 p.m.
           </p>
-        </div>
+        </motion.div>
       </motion.div>
     </div>
   );
