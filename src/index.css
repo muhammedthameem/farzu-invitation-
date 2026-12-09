@@ -223,3 +223,9 @@ body {
     display: block;
     object-fit: contain;
 }
+
+.nl-wrap {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
