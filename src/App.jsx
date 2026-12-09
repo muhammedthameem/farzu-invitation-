@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Confetti from 'react-confetti';
-import { Heart, Calendar, MapPin, Music, Navigation, ChevronDown } from 'lucide-react';
+import { Heart, MapPin, Music, ChevronDown } from 'lucide-react';
 import { useWindowSize } from 'react-use';
 import CountdownTimer from './components/CountdownTimer';
 import ScheduleOfEvents from './components/ScheduleOfEvents';
@@ -17,7 +17,6 @@ function App() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [glowStage, setGlowStage] = useState('none'); // 'none', 'in', 'out'
   const [showTopText, setShowTopText] = useState(false);
-  const [rsvpError, setRsvpError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { width, height } = useWindowSize();
@@ -28,39 +27,31 @@ function App() {
   const videoRef = useRef(null);
 
   const handleRSVP = async (status) => {
-    if (!name.trim()) return;
+    const trimmedName = name.trim();
+    if (!trimmedName) return;
     setIsSubmitting(true);
-    setRsvpError('');
 
     try {
-      // 1. Check if the name is already registered via the Netlify Function
-      const checkResponse = await fetch(`/.netlify/functions/check-rsvp?name=${encodeURIComponent(name.trim())}`);
-      const checkData = await checkResponse.json();
+      const response = await fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          "form-name": "rsvp-v2",
+          "bot-field": "",
+          name: trimmedName,
+          attending: status,
+          guests: String(guestCount || 1),
+        }).toString(),
+      });
 
-      if (checkData.isDuplicate) {
-        setRsvpError("This name has already RSVP'd!");
-        setIsSubmitting(false);
-        return;
+      if (!response.ok) {
+        console.error("RSVP submission failed with status:", response.status);
       }
-    } catch (err) {
-      console.warn("Could not verify duplicate name, proceeding anyway...", err);
+    } catch (error) {
+      console.error("Form submission error", error);
     }
 
     setAttendingStatus(status);
-
-    const formData = new FormData();
-    formData.append("form-name", "rsvp-v2");
-    formData.append("name", name || "Guest");
-    formData.append("attending", status);
-    formData.append("guests", guestCount);
-
-    fetch("/", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams(formData).toString(),
-    })
-      .then(() => console.log("RSVP submitted successfully!"))
-      .catch((error) => console.log("Form submission error", error));
 
     if (status === 'yes') {
       setTimeout(() => {
@@ -129,11 +120,6 @@ function App() {
 
   return (
     <div className={`min-h-screen bg-[#F9F0E0] text-gray-800 flex justify-center relative overflow-x-hidden font-sans transition-colors duration-1000 ${currentView === 'card' ? 'items-start' : 'items-center'}`}>
-
-      <form name="rsvp" data-netlify="true" hidden>
-        <input type="text" name="name" />
-        <input type="text" name="attending" />
-      </form>
 
       <audio ref={audioRef} loop>
         <source src="https://pub-4dc8201144ca418fb604349c73e8c724.r2.dev/Einaudi_%20Divenire%20(1)%20(1).mp3" type="audio/mpeg" />
@@ -283,7 +269,7 @@ function App() {
                 disabled={!name.trim() || isSubmitting}
                 className="px-6 py-3 bg-gradient-to-r from-[#dab970] to-[#B48C3D] text-white font-semibold rounded-xl hover:shadow-lg transition duration-300 disabled:opacity-50 min-w-[120px]"
               >
-                {isSubmitting ? 'Checking...' : 'Yes, I will!'}
+                {isSubmitting ? 'Submitting...' : 'Yes, I will!'}
               </motion.button>
               <motion.button
                 whileHover={{ scale: 1.04 }}
@@ -292,14 +278,9 @@ function App() {
                 disabled={!name.trim() || isSubmitting}
                 className="px-6 py-3 bg-white text-[#B48C3D] border border-[#B48C3D]/30 font-semibold rounded-xl hover:bg-[#F9F0E0] transition duration-300 disabled:opacity-50 min-w-[120px]"
               >
-                {isSubmitting ? 'Checking...' : "Sorry, I can't"}
+                {isSubmitting ? 'Submitting...' : "Sorry, I can't"}
               </motion.button>
             </div>
-            {rsvpError && (
-              <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 text-red-500 font-semibold text-sm">
-                {rsvpError}
-              </motion.p>
-            )}
           </motion.div>
         ) : attendingStatus === 'no' ? (
           <motion.div
