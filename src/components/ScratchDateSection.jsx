@@ -139,11 +139,22 @@ const ScratchCard = ({ value, label, index, onReveal }) => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20, scale: 0.94 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      initial={{
+        opacity: 0,
+        y: 26,
+        scale: 0.92,
+        rotateX: 28,
+        rotateY: index === 0 ? -14 : index === 2 ? 14 : 0,
+      }}
+      whileInView={{ opacity: 1, y: 0, scale: 1, rotateX: 0, rotateY: 0 }}
       viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.6, delay: index * 0.15, ease: 'easeOut' }}
-      whileHover={!isRevealed ? { y: -4 } : undefined}
+      transition={{ duration: 0.75, delay: index * 0.14, ease: 'easeOut' }}
+      whileHover={
+        !isRevealed
+          ? { y: -6, rotateX: 8, rotateY: index === 0 ? 6 : index === 2 ? -6 : 0 }
+          : undefined
+      }
+      style={{ transformStyle: 'preserve-3d' }}
       className="flex flex-col items-center"
     >
       <motion.div
@@ -255,7 +266,10 @@ const ScratchDateSection = () => {
         </motion.span>
       </p>
 
-      <div className="flex items-center justify-center gap-3 sm:gap-5 md:gap-7">
+      <div
+        className="flex items-center justify-center gap-3 sm:gap-5 md:gap-7"
+        style={{ perspective: '1000px' }}
+      >
         {cards.map((card, index) => (
           <ScratchCard
             key={card.label}

@@ -1,7 +1,26 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 
 const ScheduleOfEvents = () => {
+  const sectionRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 70,
+    damping: 22,
+    restDelta: 0.001,
+  });
+
+  const flowerTopY = useTransform(smoothProgress, [0, 1], [-20, 20]);
+  const flowerTopRY = useTransform(smoothProgress, [0, 1], [14, -10]);
+  const flowerTopRX = useTransform(smoothProgress, [0, 1], [-6, 8]);
+
+  const flowerBottomY = useTransform(smoothProgress, [0, 1], [20, -20]);
+  const flowerBottomRY = useTransform(smoothProgress, [0, 1], [-14, 10]);
+  const flowerBottomRX = useTransform(smoothProgress, [0, 1], [8, -6]);
+
   const itemVariants = {
     hidden: { opacity: 0, y: 20 },
     visible: { opacity: 1, y: 0 }
@@ -9,8 +28,9 @@ const ScheduleOfEvents = () => {
 
   return (
     <div
+      ref={sectionRef}
       className="relative z-40 w-full flex flex-col items-center my-16 px-4"
-      style={{ paddingTop: '34px', paddingBottom: '24px' }}
+      style={{ paddingTop: '34px', paddingBottom: '24px', perspective: '1200px' }}
     >
       {/* Background Image Container (clipped) */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
@@ -22,19 +42,29 @@ const ScheduleOfEvents = () => {
         />
       </div>
 
-      {/* Flower Decorations (unclipped) */}
+      {/* 3D Scroll-Driven Edge-Anchored Flower Branches */}
       <motion.img
         src="/flower-1.webp"
         alt="Flower Deco"
-        animate={{ rotate: [0, 2, 0], y: [0, -5, 0] }}
-        transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
+        style={{
+          y: flowerTopY,
+          rotateY: flowerTopRY,
+          rotateX: flowerTopRX,
+          transformOrigin: 'right center',
+          transformStyle: 'preserve-3d',
+        }}
         className="absolute -top-[110px] right-0 w-32 md:w-48 lg:w-56 z-10 pointer-events-none drop-shadow-md object-contain opacity-90 translate-x-4"
       />
       <motion.img
         src="/flower-2.webp"
         alt="Flower Deco"
-        animate={{ rotate: [0, -2, 0], y: [0, 5, 0] }}
-        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+        style={{
+          y: flowerBottomY,
+          rotateY: flowerBottomRY,
+          rotateX: flowerBottomRX,
+          transformOrigin: 'left center',
+          transformStyle: 'preserve-3d',
+        }}
         className="absolute -bottom-[54px] left-0 w-32 md:w-48 lg:w-56 z-10 pointer-events-none drop-shadow-md object-contain opacity-90 -translate-x-4 translate-y-4"
       />
 

@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useSpring, useTransform } from 'framer-motion';
 import Confetti from 'react-confetti';
 import { Heart, MapPin, Music, Navigation, ChevronDown } from 'lucide-react';
 import { useWindowSize } from 'react-use';
@@ -7,6 +7,42 @@ import CountdownTimer from './components/CountdownTimer';
 import ScheduleOfEvents from './components/ScheduleOfEvents';
 import ScratchDateSection from './components/ScratchDateSection';
 import FloatingSparkles from './components/FloatingSparkles';
+import FloralScroll3D from './components/FloralScroll3D';
+import SkyDovesOverlay from './components/SkyDovesOverlay';
+
+const PaperCornerFlowers3D = () => {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
+  });
+  const smooth = useSpring(scrollYProgress, { stiffness: 65, damping: 20, restDelta: 0.001 });
+
+  const leftY = useTransform(smooth, [0, 1], [-28, 36]);
+  const leftRY = useTransform(smooth, [0, 1], [-22, 14]);
+  const leftRX = useTransform(smooth, [0, 1], [12, -8]);
+
+  const rightY = useTransform(smooth, [0, 1], [-36, 28]);
+  const rightRY = useTransform(smooth, [0, 1], [22, -14]);
+  const rightRX = useTransform(smooth, [0, 1], [10, -10]);
+
+  return (
+    <div ref={ref} className="absolute inset-x-0 top-0 pointer-events-none z-10" style={{ perspective: '1200px' }}>
+      <motion.img
+        style={{ y: leftY, rotateY: leftRY, rotateX: leftRX, transformOrigin: 'left center', transformStyle: 'preserve-3d' }}
+        src="/flower-2.webp"
+        alt="Flower Deco"
+        className="absolute -top-16 md:-top-32 lg:-top-48 left-0 w-[45%] max-w-[160px] md:max-w-[250px] lg:max-w-[350px] pointer-events-none drop-shadow-md object-contain"
+      />
+      <motion.img
+        style={{ y: rightY, rotateY: rightRY, rotateX: rightRX, transformOrigin: 'right center', transformStyle: 'preserve-3d' }}
+        src="/flower-1.webp"
+        alt="Flower Deco"
+        className="absolute -top-16 md:-top-32 lg:-top-48 right-0 w-[45%] max-w-[160px] md:max-w-[250px] lg:max-w-[350px] pointer-events-none drop-shadow-md object-contain"
+      />
+    </div>
+  );
+};
 
 function App() {
   const [attendingStatus, setAttendingStatus] = useState(null); // 'yes', 'no', or null
@@ -18,14 +54,28 @@ function App() {
   const [glowStage, setGlowStage] = useState('none'); // 'none', 'in', 'out'
   const [showTopText, setShowTopText] = useState(false);
   const [heroVideoReady, setHeroVideoReady] = useState(false);
+  const [skyContinuing, setSkyContinuing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { width, height } = useWindowSize();
   const audioRef = useRef(null);
-  const heroLoopCount = useRef(0);
-  const heroFrozen = useRef(false);
+  const skyBackdropCanvasRef = useRef(null);
 
   const videoRef = useRef(null);
+
+  const activateSkyContinuation = (video) => {
+    if (skyContinuing) return;
+    const canvas = skyBackdropCanvasRef.current;
+    if (canvas && video && video.videoWidth && video.videoHeight) {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      }
+    }
+    setSkyContinuing(true);
+  };
 
   const handleRSVP = async (status) => {
     const trimmedName = name.trim();
@@ -174,7 +224,12 @@ function App() {
         </button>
       )}
 
-      {currentView === 'card' && <FloatingSparkles />}
+      {currentView === 'card' && (
+        <>
+          <FloatingSparkles />
+          <FloralScroll3D />
+        </>
+      )}
 
       {currentView === 'card' && showConfetti && (
         <div className="fixed inset-0 z-[100] pointer-events-none">
@@ -323,15 +378,38 @@ function App() {
             transition={{ duration: 1.5 }}
             className="w-full max-w-4xl z-10 relative"
           >
-            <div className="absolute top-0 left-0 w-full h-[85vh] -z-10">
+            <div
+              className="absolute top-0 left-1/2 -translate-x-1/2 w-[100vw] h-[94vh] -z-10 overflow-hidden pointer-events-none"
+              style={{
+                WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 58%, rgba(0,0,0,0.55) 78%, transparent 97%)",
+                maskImage: "linear-gradient(to bottom, #000 0%, #000 58%, rgba(0,0,0,0.55) 78%, transparent 97%)",
+              }}
+            >
+              {/* Soft blurred sky backdrop captured from the video's sky shot (oversized -inset-6 so motion never reveals an edge) */}
+              <motion.div
+                className="absolute -inset-6 pointer-events-none"
+                animate={skyContinuing ? { scale: [1.06, 1.12, 1.08] } : { scale: 1.06 }}
+                transition={skyContinuing ? { duration: 22, repeat: Infinity, ease: "easeInOut" } : { duration: 0.4 }}
+              >
+                <canvas
+                  ref={skyBackdropCanvasRef}
+                  aria-hidden="true"
+                  className="w-full h-full object-cover pointer-events-none"
+                  style={{
+                    filter: "blur(10px) saturate(1.08)",
+                    background: "linear-gradient(180deg, #c2d5e6 0%, #dde4ea 42%, #f9f0e0 100%)",
+                  }}
+                />
+              </motion.div>
+
               <motion.video
                 autoPlay
                 muted
                 playsInline
                 preload="auto"
                 initial={{ opacity: 0 }}
-                animate={{ opacity: heroVideoReady ? 1 : 0 }}
-                transition={{ duration: 1.6, ease: "easeInOut" }}
+                animate={{ opacity: skyContinuing ? 0 : (heroVideoReady ? 1 : 0) }}
+                transition={{ duration: 1.4, ease: "easeInOut" }}
                 onLoadedData={() => setHeroVideoReady(true)}
                 onPlaying={() => setHeroVideoReady(true)}
                 onTimeUpdate={(e) => {
@@ -343,42 +421,41 @@ function App() {
                     setShowTopText(true);
                     setShowConfetti(true);
                   }
-                  if (heroLoopCount.current >= 1 && !heroFrozen.current && !video.ended && video.currentTime >= 15) {
-                    heroFrozen.current = true;
-                    video.pause();
-                    video.currentTime = 15;
+                  if (!skyContinuing && video.currentTime >= 12.7) {
+                    activateSkyContinuation(video);
                   }
                 }}
                 onEnded={(e) => {
                   const video = e.currentTarget;
+                  video.pause();
                   if (!showTopText) {
                     setShowTopText(true);
                     setShowConfetti(true);
                   }
-                  if (heroLoopCount.current === 0) {
-                    video.currentTime = 0;
-                    heroLoopCount.current = 1;
-                    video.play().catch(() => {
-                      heroFrozen.current = true;
-                    });
-                  } else {
-                    heroFrozen.current = true;
-                    video.pause();
-                  }
+                  activateSkyContinuation(video);
                 }}
                 onError={() => {
                   setHeroVideoReady(true);
                   setShowTopText(true);
                   setShowConfetti(true);
+                  setSkyContinuing(true);
                 }}
-                className="absolute top-0 left-1/2 -translate-x-1/2 w-[100vw] h-full object-cover -z-10 pointer-events-none"
-
+                className="relative w-full h-full object-cover pointer-events-none"
               >
                 <source src="/bg-top-video.mp4#t=0.001" type="video/mp4" />
               </motion.video>
 
-              {/* Gradient overlay to blend video with the background */}
-              <div className="absolute bottom-[-3px] left-1/2 -translate-x-1/2 w-[100vw] h-30 bg-gradient-to-t from-[#F9F0E0] via-[#F9F0E0]/80 to-transparent z-0 pointer-events-none"></div>
+              {/* Continuous sky clouds & flying pigeons after the video fades into the sky backdrop */}
+              <SkyDovesOverlay active={skyContinuing} />
+
+              {/* Tall, seamless multi-stop fade so the sky melts smoothly into #F9F0E0 with zero partition */}
+              <div
+                className="absolute bottom-0 left-0 w-full h-56 md:h-72 z-20 pointer-events-none"
+                style={{
+                  background:
+                    "linear-gradient(to top, #F9F0E0 0%, rgba(249, 240, 224, 0.94) 24%, rgba(249, 240, 224, 0.58) 56%, rgba(249, 240, 224, 0) 100%)",
+                }}
+              />
             </div>
 
             <motion.div
@@ -508,27 +585,8 @@ function App() {
             <div className="relative w-full z-30">
               {/* Gradient to blend the hard top edge of the background image */}
               <div className="absolute top-0 left-0 w-full  bg-gradient-to-b from-[#F9F0E0] to-transparent z-20 pointer-events-none"></div>
-              {/* Flowers placed at the top corners of the background */}
-              <motion.img
-                initial={{ opacity: 0, x: -30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                animate={{ rotate: [0, -2, 0], y: [0, 6, 0] }}
-                transition={{ opacity: { duration: 0.8 }, x: { duration: 0.8 }, rotate: { duration: 6.5, repeat: Infinity, ease: "easeInOut" }, y: { duration: 6.5, repeat: Infinity, ease: "easeInOut" } }}
-                src="/flower-2.webp"
-                alt="Flower Deco"
-                className="absolute -top-16 md:-top-32 lg:-top-48 left-0 w-[45%] max-w-[160px] md:max-w-[250px] lg:max-w-[350px] z-10 pointer-events-none drop-shadow-md object-contain"
-              />
-              <motion.img
-                initial={{ opacity: 0, x: 30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                animate={{ rotate: [0, 2, 0], y: [0, -6, 0] }}
-                transition={{ opacity: { duration: 0.8 }, x: { duration: 0.8 }, rotate: { duration: 7, repeat: Infinity, ease: "easeInOut" }, y: { duration: 7, repeat: Infinity, ease: "easeInOut" } }}
-                src="/flower-1.webp"
-                alt="Flower Deco"
-                className="absolute -top-16 md:-top-32 lg:-top-48 right-0 w-[45%] max-w-[160px] md:max-w-[250px] lg:max-w-[350px] z-10 pointer-events-none drop-shadow-md object-contain"
-              />
+              {/* 3D Scroll-Driven Flowers placed at the top corners of the background */}
+              <PaperCornerFlowers3D />
 
               <div
                 className="w-full pt-32 md:pt-48 pb-10 md:px-12 relative z-0 flex flex-col items-center text-center"
@@ -627,7 +685,7 @@ function App() {
                   <h2 className="text-3xl md:text-4xl font-normal text-[#B48C3D] text-center mb-6" style={{ fontFamily: "var(--t-headline-font, 'Rochester', cursive)" }}>
                     Location
                   </h2>
-                  <div className="flex flex-col items-center text-center max-w-md mx-auto text-gray-700">
+                  <div className="flex flex-col items-center text-center max-w-md mx-auto text-gray-700" style={{ perspective: '1000px' }}>
                     <h3 className="text-xl md:text-2xl font-normal mb-1 text-gray-800" style={{ fontFamily: "'Ovo', serif" }}>
                       Gregorian Convention Centre
                     </h3>
@@ -636,9 +694,13 @@ function App() {
                     </p>
 
                     <motion.a
-                      whileHover={{ y: -4, scale: 1.02 }}
+                      initial={{ opacity: 0, rotateX: 18, y: 24 }}
+                      whileInView={{ opacity: 1, rotateX: 0, y: 0 }}
+                      viewport={{ once: true, amount: 0.2 }}
+                      whileHover={{ y: -6, rotateX: 4, rotateY: -4, scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
-                      transition={{ duration: 0.3 }}
+                      transition={{ duration: 0.6, ease: "easeOut" }}
+                      style={{ transformStyle: 'preserve-3d' }}
                       href="https://maps.app.goo.gl/m7E1jHFWsq2Cb9hu7"
                       target="_blank"
                       rel="noreferrer"
